@@ -1,0 +1,66 @@
+{
+  "version": "1.0",
+  "created_at": "2026-04-02",
+  "completed_skill": "spec_kit",
+  "next_skill": "orchestrate",
+  "resume_command": "/orchestrate",
+  "project_name": "동적 소셜 로그인 모듈 (Social Auth)",
+  "context_summary": {
+    "description": "여러 웹사이트에서 재사용 가능한 동적 소셜 로그인 모듈. OAuth 2.1 + PKCE 보안, DB 기반 동적 설정 관리.",
+    "features": [
+      "Google/Kakao/Naver OAuth 소셜 로그인 (DB에서 동적 config 조회)",
+      "관리자 설정 페이지 (client_id, client_secret, redirect_uri Upsert)",
+      "OAuth 2.1 + PKCE + state (CSRF/코드 탈취 방지)",
+      "HttpOnly + SameSite=Lax 쿠키 세션 관리"
+    ],
+    "screens": [
+      "GET / — 메인 페이지 (로그인 CTA)",
+      "GET /login — 로그인 페이지 (3개 소셜 버튼)",
+      "GET /logout — 로그아웃 (세션 삭제 후 / 리다이렉트)",
+      "GET /admin/config — 관리자 설정 조회",
+      "POST /admin/config — 관리자 설정 저장(Upsert)",
+      "GET /oauth/auth/:provider — OAuth 리다이렉트 시작",
+      "GET /oauth/callback — OAuth 콜백 처리"
+    ],
+    "tech_stack": "Node.js 20+ + TypeScript 5 + Express 5 + Drizzle ORM + SQLite + EJS",
+    "design_direction": "기업/비즈니스 (라이트모드, #F8FAFC 배경, #3B82F6 강조)",
+    "design_system": "custom",
+    "architecture": "레이어드 아키텍처: Route → Controller → Service → Repository → SQLite",
+    "total_tasks": 16,
+    "p0_tasks": ["P0-T1 (프로젝트 초기 세팅)", "P0-T2 (DB 스키마 + 마이그레이션)", "P0-T3 (Express 앱 기본 구조)"],
+    "p1_tasks": [
+      "P1-T1 (Repository 레이어)",
+      "P1-T2 (관리자 설정 API)",
+      "P1-T3 (EJS 뷰 구현)",
+      "P1-T4 (PKCE 유틸리티)",
+      "P1-T5 (Google OAuth)",
+      "P1-T6 (Kakao OAuth)",
+      "P1-T7 (Naver OAuth)",
+      "P1-T8 (세션 관리 + 로그아웃)"
+    ],
+    "db_schema": {
+      "social_configs": "id, provider(UNIQUE), clientId, clientSecret, redirectUri, isActive, createdAt, updatedAt",
+      "users": "id, provider, providerId, email, name, createdAt | UNIQUE(provider, providerId)"
+    },
+    "constraints": {
+      "no_env_hardcoding": "OAuth 키는 반드시 DB(social_configs)에서 동적 조회. .env에 절대 저장 금지",
+      "pkce_required": "PKCE (code_verifier + code_challenge SHA256/S256) 필수",
+      "httponly_cookie": "HttpOnly + SameSite=Lax 쿠키 필수",
+      "typescript_strict": "strict mode, any 금지, 들여쓰기 2칸"
+    }
+  },
+  "output_files": [
+    "docs/spec/constitution.md",
+    "docs/spec/spec.md",
+    "docs/spec/plan.md",
+    "docs/spec/tasks.md",
+    "docs/planning/01-prd.md",
+    "docs/planning/02-user-stories.md",
+    "docs/planning/03-features.md",
+    "docs/planning/04-tech-stack.md",
+    "docs/planning/05-design-direction.md",
+    "docs/planning/06-screens.md",
+    "docs/planning/06-tasks.md",
+    "docs/planning/07-coding-convention.md"
+  ]
+}
