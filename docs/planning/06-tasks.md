@@ -21,7 +21,7 @@
 
 P0 태스크는 모든 개발의 기초가 됩니다. **완료 후에만 P1 시작**.
 
-### [ ] P0-T1 | 프로젝트 초기 세팅
+### [x] P0-T1 | 프로젝트 초기 세팅
 
 **담당**: backend-specialist  
 **의존성**: 없음  
@@ -48,7 +48,7 @@ P0 태스크는 모든 개발의 기초가 됩니다. **완료 후에만 P1 시�
 
 ---
 
-### [ ] P0-T2 | Drizzle ORM DB 스키마 정의 + 마이그레이션
+### [x] P0-T2 | Drizzle ORM DB 스키마 정의 + 마이그레이션
 
 **담당**: database-specialist  
 **의존성**: P0-T1  
@@ -71,7 +71,7 @@ P0 태스크는 모든 개발의 기초가 됩니다. **완료 후에만 P1 시�
 
 ---
 
-### [ ] P0-T3 | Express 앱 기본 구조 및 미들웨어
+### [x] P0-T3 | Express 앱 기본 구조 및 미들웨어
 
 **담당**: backend-specialist  
 **의존성**: P0-T1  
@@ -106,7 +106,7 @@ P0 태스크는 모든 개발의 기초가 됩니다. **완료 후에만 P1 시�
 
 P1 태스크는 사용자가 경험하는 기능입니다. **P0 완료 후 시작**.
 
-### [ ] P1-T1 | Repository 레이어 구현
+### [x] P1-T1 | Repository 레이어 구현
 
 **담당**: backend-specialist  
 **의존성**: P0-T2, P0-T3  
@@ -135,7 +135,7 @@ P1 태스크는 사용자가 경험하는 기능입니다. **P0 완료 후 시�
 
 ---
 
-### [ ] P1-T2 | 관리자 설정 API 구현 (GET/POST /admin/config)
+### [x] P1-T2 | 관리자 설정 API 구현 (GET/POST /admin/config)
 
 **담당**: backend-specialist  
 **의존성**: P0-T2, P0-T3  
@@ -170,7 +170,7 @@ P1 태스크는 사용자가 경험하는 기능입니다. **P0 완료 후 시�
 
 ---
 
-### [ ] P1-T3 | EJS 뷰 구현 (index, login, admin/config)
+### [x] P1-T3 | EJS 뷰 구현 (index, login, admin/config)
 
 **담당**: frontend-specialist  
 **의존성**: P0-T3  
@@ -204,7 +204,7 @@ P1 태스크는 사용자가 경험하는 기능입니다. **P0 완료 후 시�
 
 ---
 
-### [ ] P1-T4 | PKCE 구현 (RFC 7636)
+### [x] P1-T4 | PKCE 구현 (RFC 7636)
 
 **담당**: backend-specialist  
 **의존성**: P1-T1, P1-T2  
@@ -232,7 +232,7 @@ P1 태스크는 사용자가 경험하는 기능입니다. **P0 완료 후 시�
 
 ---
 
-### [ ] P1-T5 | Google OAuth 플로우 구현
+### [x] P1-T5 | Google OAuth 플로우 구현
 
 **담당**: backend-specialist  
 **의존성**: P1-T4  
@@ -269,7 +269,7 @@ P1 태스크는 사용자가 경험하는 기능입니다. **P0 완료 후 시�
 
 ---
 
-### [ ] P1-T6 | Kakao OAuth 플로우 구현
+### [x] P1-T6 | Kakao OAuth 플로우 구현
 
 **담당**: backend-specialist  
 **의존성**: P1-T4  
@@ -297,7 +297,7 @@ P1 태스크는 사용자가 경험하는 기능입니다. **P0 완료 후 시�
 
 ---
 
-### [ ] P1-T7 | Naver OAuth 플로우 구현
+### [x] P1-T7 | Naver OAuth 플로우 구현
 
 **담당**: backend-specialist  
 **의존성**: P1-T4  
@@ -325,7 +325,7 @@ P1 태스크는 사용자가 경험하는 기능입니다. **P0 완료 후 시�
 
 ---
 
-### [ ] P1-T8 | 세션 관리 및 로그아웃
+### [x] P1-T8 | 세션 관리 및 로그아웃
 
 **담당**: backend-specialist  
 **의존성**: P1-T5, P1-T6, P1-T7  
