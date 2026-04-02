@@ -1,0 +1,115 @@
+{
+  "version": "1.0",
+  "created_at": "2026-04-03",
+  "completed_skill": "orchestrate",
+  "next_skill": "quality",
+  "resume_command": "/quality full",
+  "project_name": "동적 소셜 로그인 모듈 (Social Auth)",
+  "context_summary": {
+    "description": "Express.js + TypeScript 기반 동적 소셜 로그인 모듈. OAuth 2.1 + PKCE 보안, DB 기반 동적 설정 관리. P0~P3 전체 구현 완료.",
+    "implementation_status": "완료",
+    "github_repo": "https://github.com/kimyookwon/social_Auth",
+    "branches": {
+      "master": "기획 문서 + tasks.md (모든 태스크 완료 표시)",
+      "phase-1": "전체 구현 코드 (P0 ~ P3)"
+    },
+    "pr_url": "https://github.com/kimyookwon/social_Auth/pull/new/phase-1",
+    "quality_metrics": {
+      "typescript_errors": 0,
+      "eslint_errors": 0,
+      "any_type_count": 0,
+      "test_count": 165,
+      "test_suites": 13,
+      "test_status": "전체 통과"
+    },
+    "endpoints": [
+      "GET /             — 홈 페이지 (로그인/미로그인 분기)",
+      "GET /login        — 소셜 로그인 선택 페이지",
+      "GET /logout       — 세션 삭제 후 홈으로 리다이렉트",
+      "GET /oauth/auth/:provider — Google|Kakao|Naver 인증 URL로 리다이렉트",
+      "GET /oauth/callback       — OAuth 콜백 처리 → 세션 생성",
+      "GET /admin/config          — 전체 provider 설정 조회 (clientSecret 마스킹)",
+      "POST /admin/config         — provider 설정 Upsert",
+      "GET /admin/config/page     — 관리자 설정 UI",
+      "GET /health                — 서버 헬스 체크"
+    ],
+    "features": [
+      "Google / Kakao / Naver OAuth 2.1 + PKCE (RFC 7636)",
+      "DB 기반 동적 OAuth 설정 (관리자 UI에서 등록)",
+      "5분 TTL 메모리 캐싱 (ConfigService)",
+      "HttpOnly + SameSite=Lax 세션 쿠키",
+      "커스텀 에러 클래스 (AppError / ValidationError / OAuthError / DatabaseError)",
+      "Helmet 보안 헤더",
+      "Zod 환경 변수 검증 (필수/선택 변수 명확한 에러 메시지)"
+    ],
+    "tech_stack": "Node.js 18+ + TypeScript 5 (strict) + Express 5 + Drizzle ORM + SQLite + EJS + Zod",
+    "architecture": "레이어드: Router → Controller → Service (캐시) → Repository → SQLite (Drizzle ORM)",
+    "key_files": {
+      "entry": "src/main.ts (DI 배선 중앙화)",
+      "session_types": "src/config/session.ts (express-session module augmentation 포함)",
+      "error_classes": "src/utils/errors.util.ts",
+      "pkce": "src/utils/crypto.util.ts",
+      "oauth_services": [
+        "src/services/oauth.service.ts (Google)",
+        "src/services/kakao.oauth.service.ts",
+        "src/services/naver.oauth.service.ts"
+      ],
+      "config_cache": "src/services/config.service.ts (5분 TTL Map 캐시)",
+      "db_schema": "db/schema.ts (social_configs, users)",
+      "env_config": "src/config/environment.ts (Zod 검증)"
+    },
+    "db_schema": {
+      "social_configs": "id, provider(UNIQUE), clientId, clientSecret, redirectUri, isActive(boolean), createdAt, updatedAt",
+      "users": "id, provider, providerId, email, name, createdAt | UNIQUE(provider, providerId)"
+    },
+    "known_issues": [
+      "ts-node files:true 옵션 필요 (tsconfig.json에 설정됨)",
+      "express-session 타입 확장은 session.ts에서 declare module로 처리 (d.ts 미사용)",
+      "drizzle-kit db:push 버그로 수동 마이그레이션 필요 (node 스크립트로 적용)"
+    ],
+    "constraints": {
+      "no_env_hardcoding": "OAuth 키는 DB(social_configs)에서 동적 조회. .env에 저장 금지",
+      "pkce_required": "code_verifier(128자) + code_challenge(SHA256/Base64URL) 필수",
+      "httponly_cookie": "HttpOnly + SameSite=Lax 쿠키 필수",
+      "typescript_strict": "strict mode, any 금지, 들여쓰기 2칸"
+    },
+    "completed_tasks": {
+      "P0": ["T1 프로젝트 초기 세팅", "T2 DB 스키마 + 마이그레이션", "T3 Express 앱 기본 구조"],
+      "P1": ["T1 Repository 레이어", "T2 관리자 설정 API", "T3 EJS 뷰", "T4 PKCE 유틸리티", "T5 Google OAuth", "T6 Kakao OAuth", "T7 Naver OAuth", "T8 세션 관리 + 로그아웃"],
+      "P2": ["T1 커스텀 에러 클래스 + 미들웨어", "T2 통합 테스트 165개", "T3 ConfigService 캐싱 테스트"],
+      "P3": ["T1 README.md", "T2 환경 변수 검증 + .env.example"]
+    }
+  },
+  "output_files": [
+    "README.md",
+    "src/main.ts",
+    "src/config/environment.ts",
+    "src/config/session.ts",
+    "src/middleware/error.middleware.ts",
+    "src/controllers/admin.controller.ts",
+    "src/controllers/oauth.controller.ts",
+    "src/controllers/user.controller.ts",
+    "src/repositories/config.repository.ts",
+    "src/repositories/user.repository.ts",
+    "src/routes/admin.ts",
+    "src/routes/oauth.ts",
+    "src/routes/views.ts",
+    "src/services/config.service.ts",
+    "src/services/oauth.service.ts",
+    "src/services/kakao.oauth.service.ts",
+    "src/services/naver.oauth.service.ts",
+    "src/types/config.types.ts",
+    "src/types/express-session.d.ts",
+    "src/utils/crypto.util.ts",
+    "src/utils/errors.util.ts",
+    "src/views/index.ejs",
+    "src/views/login.ejs",
+    "src/views/admin/config.ejs",
+    "src/public/styles.css",
+    "db/schema.ts",
+    "db/index.ts",
+    "db/migrations/0000_adorable_blackheart.sql",
+    ".env.example",
+    "docs/planning/06-tasks.md"
+  ]
+}
