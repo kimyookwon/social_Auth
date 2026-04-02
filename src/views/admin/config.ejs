@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>소셜 로그인 관리자 설정</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f5f5f5; padding: 2rem; }
+    h1 { margin-bottom: 1.5rem; color: #333; }
+    .provider-card {
+      background: white; border-radius: 8px; padding: 1.5rem;
+      margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .provider-card h2 { margin-bottom: 1rem; text-transform: capitalize; color: #555; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.3rem; font-weight: 600; color: #444; }
+    .form-group input[type="text"],
+    .form-group input[type="url"],
+    .form-group input[type="password"] {
+      width: 100%; padding: 0.5rem; border: 1px solid #ccc;
+      border-radius: 4px; font-size: 0.9rem;
+    }
+    .checkbox-group { display: flex; align-items: center; gap: 0.5rem; }
+    .checkbox-group input { width: 18px; height: 18px; }
+    .btn-save {
+      background: #4CAF50; color: white; border: none; padding: 0.6rem 1.5rem;
+      border-radius: 4px; cursor: pointer; font-size: 0.9rem;
+    }
+    .btn-save:hover { background: #45a049; }
+    .message { padding: 0.8rem; margin-bottom: 1rem; border-radius: 4px; display: none; }
+    .message.success { background: #dff0d8; color: #3c763d; display: block; }
+    .message.error { background: #f2dede; color: #a94442; display: block; }
+  </style>
+</head>
+<body>
+  <h1>소셜 로그인 설정 관리</h1>
+  <div id="message" class="message"></div>
+
+  <% const providers = ['google', 'kakao', 'naver']; %>
+  <% providers.forEach(function(provider) { %>
+    <%
+      const existing = (typeof configs !== 'undefined' && Array.isArray(configs))
+        ? configs.find(function(c) { return c.provider === provider; })
+        : null;
+    %>
+    <div class="provider-card">
+      <h2><%= provider %></h2>
+      <form class="config-form" data-provider="<%= provider %>">
+        <input type="hidden" name="provider" value="<%= provider %>">
+
+        <div class="form-group">
+          <label for="clientId-<%= provider %>">Client ID</label>
+          <input type="text" id="clientId-<%= provider %>" name="clientId"
+            value="<%= existing ? existing.clientId : '' %>"
+            placeholder="Client ID를 입력하세요" required>
+        </div>
+
+        <div class="form-group">
+          <label for="clientSecret-<%= provider %>">Client Secret</label>
+          <input type="password" id="clientSecret-<%= provider %>" name="clientSecret"
+            placeholder="<%= existing ? '••••••••' : 'Client Secret을 입력하세요' %>" required>
+        </div>
+
+        <div class="form-group">
+          <label for="redirectUri-<%= provider %>">Redirect URI</label>
+          <input type="url" id="redirectUri-<%= provider %>" name="redirectUri"
+            value="<%= existing ? existing.redirectUri : '' %>"
+            placeholder="https://example.com/auth/<%= provider %>/callback" required>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <input type="checkbox" id="isActive-<%= provider %>" name="isActive"
+            <%= (existing && existing.isActive) ? 'checked' : '' %>>
+          <label for="isActive-<%= provider %>">활성화</label>
+        </div>
+
+        <button type="submit" class="btn-save">저장</button>
+      </form>
+    </div>
+  <% }); %>
+
+  <script>
+    document.querySelectorAll('.config-form').forEach(function(form) {
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        var msgEl = document.getElementById('message');
+        var formData = new FormData(form);
+        var body = {
+          provider: formData.get('provider'),
+          clientId: formData.get('clientId'),
+          clientSecret: formData.get('clientSecret'),
+          redirectUri: formData.get('redirectUri'),
+          isActive: form.querySelector('input[name="isActive"]').checked ? 1 : 0
+        };
+
+        try {
+          var res = await fetch('/admin/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          var data = await res.json();
+          if (res.ok) {
+            msgEl.textContent = body.provider + ' 설정이 저장되었습니다.';
+            msgEl.className = 'message success';
+          } else {
+            msgEl.textContent = '저장 실패: ' + JSON.stringify(data.details || data.error);
+            msgEl.className = 'message error';
+          }
+        } catch (err) {
+          msgEl.textContent = '네트워크 오류가 발생했습니다.';
+          msgEl.className = 'message error';
+        }
+
+        setTimeout(function() { msgEl.className = 'message'; }, 3000);
+      });
+    });
+  </script>
+</body>
+</html>
