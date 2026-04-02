@@ -30,7 +30,7 @@ class MockConfigRepository implements IConfigRepository {
     clientId: string;
     clientSecret: string;
     redirectUri: string;
-    isActive?: number;
+    isActive?: boolean;
   }): Promise<ConfigData> {
     const now = new Date().toISOString();
     const newConfig: ConfigData = {
@@ -39,7 +39,7 @@ class MockConfigRepository implements IConfigRepository {
       clientId: data.clientId,
       clientSecret: data.clientSecret,
       redirectUri: data.redirectUri,
-      isActive: data.isActive ?? 1,
+      isActive: data.isActive ?? true,
       createdAt: now,
       updatedAt: now,
     };
@@ -130,7 +130,7 @@ describe('Kakao OAuth 플로우', () => {
     clientId: 'test-kakao-client-id',
     clientSecret: 'test-kakao-client-secret',
     redirectUri: 'http://localhost:3000/oauth/callback',
-    isActive: 1,
+    isActive: true,
   };
 
   beforeEach(async () => {
@@ -316,7 +316,7 @@ describe('Kakao OAuth 플로우', () => {
         clientId: 'id',
         clientSecret: 'secret',
         redirectUri: 'http://localhost:3000/cb',
-        isActive: 0,
+        isActive: false,
       });
 
       const { ConfigService } = await import('../../src/services/config.service');

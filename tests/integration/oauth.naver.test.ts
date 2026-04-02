@@ -34,7 +34,7 @@ class MockConfigRepository implements IConfigRepository {
       existing.clientId = data.clientId;
       existing.clientSecret = data.clientSecret;
       existing.redirectUri = data.redirectUri;
-      existing.isActive = data.isActive ?? 1;
+      existing.isActive = data.isActive ?? true;
       existing.updatedAt = now;
       return { ...existing };
     }
@@ -44,7 +44,7 @@ class MockConfigRepository implements IConfigRepository {
       clientId: data.clientId,
       clientSecret: data.clientSecret,
       redirectUri: data.redirectUri,
-      isActive: data.isActive ?? 1,
+      isActive: data.isActive ?? true,
       createdAt: now,
       updatedAt: now,
     };
@@ -161,7 +161,7 @@ describe('Naver OAuth 2.0 플로우', () => {
       clientId: 'test-naver-client-id',
       clientSecret: 'test-naver-client-secret',
       redirectUri: 'http://localhost:3000/oauth/callback',
-      isActive: 1,
+      isActive: true,
     });
 
     jest.clearAllMocks();
@@ -207,7 +207,7 @@ describe('Naver OAuth 2.0 플로우', () => {
         clientId: 'test-id',
         clientSecret: 'test-secret',
         redirectUri: 'http://localhost:3000/callback',
-        isActive: 0,
+        isActive: false,
       });
       const res = await request(app).get('/oauth/auth/naver');
       expect(res.status).toBe(400);

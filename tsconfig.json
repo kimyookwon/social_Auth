@@ -19,5 +19,8 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src/**/*", "db/**/*"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+  "exclude": ["node_modules", "dist", "**/*.test.ts"],
+  "ts-node": {
+    "files": true
+  }
 }

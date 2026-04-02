@@ -8,7 +8,7 @@ export interface ConfigData {
   clientId: string;
   clientSecret: string;
   redirectUri: string;
-  isActive: number;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -19,7 +19,7 @@ export interface ConfigInput {
   clientId: string;
   clientSecret: string;
   redirectUri: string;
-  isActive?: number;
+  isActive?: boolean;
 }
 
 /** Repository 인터페이스 (의존성 역전 - P1-T1과 병렬 작업용) */

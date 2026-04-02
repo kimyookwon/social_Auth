@@ -28,7 +28,7 @@ class MockConfigRepository implements IConfigRepository {
       existing.clientId = data.clientId;
       existing.clientSecret = data.clientSecret;
       existing.redirectUri = data.redirectUri;
-      existing.isActive = data.isActive ?? 1;
+      existing.isActive = data.isActive ?? true;
       existing.updatedAt = now;
       return { ...existing };
     }
@@ -39,7 +39,7 @@ class MockConfigRepository implements IConfigRepository {
       clientId: data.clientId,
       clientSecret: data.clientSecret,
       redirectUri: data.redirectUri,
-      isActive: data.isActive ?? 1,
+      isActive: data.isActive ?? true,
       createdAt: now,
       updatedAt: now,
     };
@@ -120,7 +120,7 @@ describe('관리자 설정 API (GET/POST /admin/config)', () => {
       clientId: 'my-google-client-id',
       clientSecret: 'my-google-client-secret',
       redirectUri: 'http://localhost:3000/auth/google/callback',
-      isActive: 1,
+      isActive: true,
     };
 
     it('Google 설정 저장 성공 (201과 같은 역할의 200)', async () => {

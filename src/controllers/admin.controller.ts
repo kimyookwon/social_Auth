@@ -15,7 +15,7 @@ const configInputSchema = z.object({
   clientId: z.string().min(1, 'clientId는 필수입니다'),
   clientSecret: z.string().min(1, 'clientSecret은 필수입니다'),
   redirectUri: z.string().url('올바른 URL 형식이어야 합니다'),
-  isActive: z.coerce.number().int().min(0).max(1).optional().default(1),
+  isActive: z.coerce.boolean().optional().default(true),
 });
 
 /** clientSecret 마스킹 (앞 4자만 표시) */

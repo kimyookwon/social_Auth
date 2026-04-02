@@ -17,6 +17,16 @@ export interface CreateUserInput {
 export class UserRepository {
   constructor(private readonly db: DB) {}
 
+  // ID로 사용자 단건 조회
+  async findById(id: number): Promise<User | null> {
+    const result = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+    return result[0] ?? null;
+  }
+
   // 사용자 조회 또는 생성 (findOrCreate 패턴)
   async findOrCreate(data: CreateUserInput): Promise<User> {
     // 기존 사용자 조회
