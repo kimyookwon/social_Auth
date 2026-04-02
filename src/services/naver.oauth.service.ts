@@ -6,6 +6,7 @@ import { generateCodeVerifier, generateState } from '../utils/crypto.util';
 import { ConfigService } from './config.service';
 import { UserRepository } from '../repositories/user.repository';
 import type { Request } from 'express';
+import { AppError } from '../utils/errors.util';
 
 /** Naver 사용자 프로필 응답 타입 */
 interface NaverUserProfile {
@@ -50,7 +51,7 @@ export class NaverOAuthService {
   async getNaverAuthUrl(req: Request): Promise<string> {
     const config = await this.configService.getConfig('naver');
     if (!config || !config.isActive) {
-      throw new Error('Naver OAuth 설정이 없거나 비활성화됨');
+      throw new AppError('Naver OAuth 설정이 없거나 비활성화됨', 400, 'ConfigError');
     }
 
     const codeVerifier = generateCodeVerifier();

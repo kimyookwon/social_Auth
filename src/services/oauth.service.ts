@@ -6,6 +6,7 @@ import { Request } from 'express';
 import { generateCodeVerifier, generateCodeChallenge, generateState } from '../utils/crypto.util';
 import { ConfigService } from './config.service';
 import { UserRepository } from '../repositories/user.repository';
+import { AppError } from '../utils/errors.util';
 
 // Google 토큰 응답 타입
 interface GoogleTokenResponse {
@@ -42,7 +43,7 @@ export class OAuthService {
   async getGoogleAuthUrl(req: Request): Promise<string> {
     const config = await this.configService.getConfig('google');
     if (!config || !config.isActive) {
-      throw new Error('Google OAuth 설정이 없거나 비활성화됨');
+      throw new AppError('Google OAuth 설정이 없거나 비활성화됨', 400, 'ConfigError');
     }
 
     const codeVerifier = generateCodeVerifier();

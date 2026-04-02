@@ -8,6 +8,7 @@ import { ConfigService } from './config.service';
 import { UserRepository } from '../repositories/user.repository';
 import type { Request } from 'express';
 import type { User } from '../../db/schema';
+import { AppError } from '../utils/errors.util';
 
 /**
  * Kakao OAuth 서비스
@@ -31,7 +32,7 @@ export class KakaoOAuthService {
   async getKakaoAuthUrl(req: Request): Promise<string> {
     const config = await this.configService.getConfig('kakao');
     if (!config || !config.isActive) {
-      throw new Error('Kakao OAuth 설정이 없거나 비활성화됨');
+      throw new AppError('Kakao OAuth 설정이 없거나 비활성화됨', 400, 'ConfigError');
     }
 
     const codeVerifier = generateCodeVerifier();
