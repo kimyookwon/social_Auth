@@ -1,6 +1,5 @@
 // @TASK P0-T3, P1-T8 - Express 앱 기본 구조, 라우트 등록
 // @SPEC docs/planning/02-trd.md#서버-설정
-/// <reference path="./types/express-session.d.ts" />
 
 import express from 'express';
 import helmet from 'helmet';

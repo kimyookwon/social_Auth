@@ -1,14 +1,3 @@
-// @TASK P1-T5 - Express 세션 타입 확장
-// @SPEC docs/planning/02-trd.md#세션-관리
-
-import 'express-session';
-
-declare module 'express-session' {
-  interface SessionData {
-    userId?: number;
-    provider?: string;
-    codeVerifier?: string;
-    state?: string;
-    pendingProvider?: string;
-  }
-}
+// 세션 타입 확장은 src/config/session.ts 에서 선언됩니다.
+// express-session module augmentation은 session.ts에서 관리합니다.
+export {};
