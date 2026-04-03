@@ -65,7 +65,7 @@ app.get('/health', (_req, res) => {
 // 라우트 등록
 app.use('/', createViewsRouter(userRepository, configService));
 app.use('/oauth', createOAuthRouter(oauthService, kakaoOAuthService, naverOAuthService));
-app.use('/admin', createAdminRouter(configRepository));
+app.use('/admin', createAdminRouter(configRepository, env.ADMIN_API_KEY));
 
 // 에러 처리 (반드시 마지막)
 app.use(errorMiddleware);

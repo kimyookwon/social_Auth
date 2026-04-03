@@ -12,8 +12,8 @@ const configInputSchema = z.object({
   provider: z.enum(['google', 'kakao', 'naver'], {
     errorMap: () => ({ message: 'provider는 google, kakao, naver 중 하나여야 합니다' }),
   }),
-  clientId: z.string().min(1, 'clientId는 필수입니다'),
-  clientSecret: z.string().min(1, 'clientSecret은 필수입니다'),
+  clientId: z.string().min(10, 'clientId는 10자 이상이어야 합니다'),
+  clientSecret: z.string().min(10, 'clientSecret은 10자 이상이어야 합니다'),
   redirectUri: z.string().url('올바른 URL 형식이어야 합니다'),
   isActive: z.coerce.boolean().optional().default(true),
 });
@@ -67,7 +67,8 @@ export class AdminController {
 
       const input: ConfigInput = parsed.data;
       const result = await this.configService.updateConfig(input);
-      res.status(200).json(result);
+      // clientSecret 마스킹 후 응답 (스펙: 응답에 평문 secret 포함 금지)
+      res.status(200).json(maskConfigData(result));
     } catch (err) {
       next(err);
     }

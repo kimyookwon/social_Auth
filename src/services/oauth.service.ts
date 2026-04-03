@@ -106,22 +106,12 @@ export class OAuthService {
       }
     );
 
-    // DB에 사용자 저장/조회
-    const user = await this.userRepository.findOrCreate({
+    // DB에 사용자 저장/조회 후 반환 (세션 설정은 호출자(Controller)가 담당)
+    return this.userRepository.findOrCreate({
       provider: 'google',
       providerId: userInfoResponse.data.sub,
       email: userInfoResponse.data.email,
       name: userInfoResponse.data.name,
     });
-
-    // 세션에 사용자 정보 저장
-    req.session.userId = user.id;
-    req.session.provider = 'google';
-
-    // 사용한 PKCE/state 정보 정리
-    delete req.session.codeVerifier;
-    delete req.session.state;
-
-    return user;
   }
 }

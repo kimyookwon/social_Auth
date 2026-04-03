@@ -332,6 +332,27 @@ describe('Kakao OAuth 플로우', () => {
       expect(res.body.error).toContain('비활성화');
     });
 
+    it('콜백 처리 시 설정이 없으면 에러', async () => {
+      // 인증 URL 생성 후 설정을 비우는 빈 repo로 교체
+      const emptyRepo = new MockConfigRepository();
+      // kakao 설정 없이 서비스 생성
+      const { ConfigService } = await import('../../src/services/config.service');
+      const emptyConfigService = new ConfigService(emptyRepo);
+      const serviceNoConfig = new KakaoOAuthService(
+        emptyConfigService,
+        mockUserRepo as unknown as import('../../src/repositories/user.repository').UserRepository,
+      );
+
+      // 세션에 올바른 state를 수동으로 주입하기 위해 직접 서비스 호출
+      const req = {
+        session: { state: 'test-state', codeVerifier: 'test-verifier' },
+      } as unknown as import('express').Request;
+
+      await expect(
+        serviceNoConfig.handleKakaoCallback('code', 'test-state', req)
+      ).rejects.toThrow('Kakao OAuth 설정 없음');
+    });
+
     it('필수 파라미터(code) 누락 시 400 에러', async () => {
       const res = await request(app)
         .get('/oauth/callback')

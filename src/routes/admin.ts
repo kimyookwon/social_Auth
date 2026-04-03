@@ -5,13 +5,19 @@ import { Router } from 'express';
 import { AdminController } from '../controllers/admin.controller';
 import { ConfigService } from '../services/config.service';
 import { IConfigRepository } from '../types/config.types';
+import { createAdminAuthMiddleware } from '../middleware/admin.auth.middleware';
 
 /**
  * 관리자 라우터 팩토리
  * 의존성 역전: Repository 인터페이스를 외부에서 주입
+ * @param repository - 설정 Repository
+ * @param adminApiKey - 관리자 API 키 (x-admin-api-key 헤더 검증용)
  */
-export function createAdminRouter(repository: IConfigRepository): Router {
+export function createAdminRouter(repository: IConfigRepository, adminApiKey: string): Router {
   const router = Router();
+  // 모든 /admin/* 엔드포인트에 인증 미들웨어 적용
+  router.use(createAdminAuthMiddleware(adminApiKey));
+
   const configService = new ConfigService(repository);
   const controller = new AdminController(configService);
 

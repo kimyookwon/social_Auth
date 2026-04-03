@@ -7,6 +7,8 @@ import { ConfigData, IConfigRepository, ConfigInput } from '../../src/types/conf
 import { createAdminRouter } from '../../src/routes/admin';
 import { errorMiddleware } from '../../src/middleware/error.middleware';
 
+const TEST_ADMIN_KEY = 'test-admin-api-key-1234567890';
+
 // Mock Repository
 class MockConfigRepository implements IConfigRepository {
   private store: ConfigData[] = [];
@@ -48,7 +50,7 @@ function createTestApp(repo: MockConfigRepository) {
   const app = express();
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
-  app.use('/admin', createAdminRouter(repo));
+  app.use('/admin', createAdminRouter(repo, TEST_ADMIN_KEY));
   app.use(errorMiddleware);
   return app;
 }
@@ -67,14 +69,18 @@ describe('관리자 설정 API 통합 테스트', () => {
   // ===========================================================================
   describe('GET /admin/config', () => {
     it('설정 없으면 빈 배열', async () => {
-      const res = await request(app).get('/admin/config');
+      const res = await request(app)
+        .get('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY);
       expect(res.status).toBe(200);
       expect(res.body).toEqual([]);
     });
 
     it('Google 설정 저장 후 목록에 포함', async () => {
       await repo.upsert({ provider: 'google', clientId: 'g-id', clientSecret: 'g-secret', redirectUri: 'http://localhost/cb' });
-      const res = await request(app).get('/admin/config');
+      const res = await request(app)
+        .get('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY);
       expect(res.status).toBe(200);
       expect(res.body).toHaveLength(1);
       expect(res.body[0].provider).toBe('google');
@@ -84,22 +90,27 @@ describe('관리자 설정 API 통합 테스트', () => {
       for (const provider of ['google', 'kakao', 'naver']) {
         await repo.upsert({ provider, clientId: `${provider}-id`, clientSecret: `${provider}-secret`, redirectUri: 'http://localhost/cb' });
       }
-      const res = await request(app).get('/admin/config');
+      const res = await request(app)
+        .get('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY);
       expect(res.body).toHaveLength(3);
     });
 
     it('clientSecret 마스킹 처리됨', async () => {
       await repo.upsert({ provider: 'google', clientId: 'g-id', clientSecret: 'very-long-secret-value', redirectUri: 'http://localhost/cb' });
-      const res = await request(app).get('/admin/config');
+      const res = await request(app)
+        .get('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY);
       const config = res.body[0];
-      // 원본 시크릿이 노출되지 않아야 함
       expect(config.clientSecret).not.toBe('very-long-secret-value');
       expect(config.clientSecret).toContain('****');
     });
 
     it('isActive 필드 포함', async () => {
       await repo.upsert({ provider: 'google', clientId: 'g-id', clientSecret: 'g-sec', redirectUri: 'http://localhost/cb', isActive: true });
-      const res = await request(app).get('/admin/config');
+      const res = await request(app)
+        .get('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY);
       expect(res.body[0]).toHaveProperty('isActive');
     });
   });
@@ -116,78 +127,94 @@ describe('관리자 설정 API 통합 테스트', () => {
     };
 
     it('유효한 Google 설정 저장 성공 (200)', async () => {
-      const res = await request(app).post('/admin/config').send(validGooglePayload);
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send(validGooglePayload);
       expect(res.status).toBe(200);
     });
 
     it('유효한 Kakao 설정 저장 성공', async () => {
-      const res = await request(app).post('/admin/config').send({
-        ...validGooglePayload,
-        provider: 'kakao',
-      });
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({ ...validGooglePayload, provider: 'kakao' });
       expect(res.status).toBe(200);
     });
 
     it('유효한 Naver 설정 저장 성공', async () => {
-      const res = await request(app).post('/admin/config').send({
-        ...validGooglePayload,
-        provider: 'naver',
-      });
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({ ...validGooglePayload, provider: 'naver' });
       expect(res.status).toBe(200);
     });
 
     it('중복 provider 저장 시 Upsert (UPDATE)', async () => {
-      await request(app).post('/admin/config').send(validGooglePayload);
-      const res = await request(app).post('/admin/config').send({
-        ...validGooglePayload,
-        clientId: 'google-client-id-updated',
-      });
+      await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send(validGooglePayload);
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({ ...validGooglePayload, clientId: 'google-client-id-updated' });
       expect(res.status).toBe(200);
 
-      // GET에서 1개만 존재해야 함
-      const getRes = await request(app).get('/admin/config');
+      const getRes = await request(app)
+        .get('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY);
       expect(getRes.body).toHaveLength(1);
     });
 
     it('지원하지 않는 provider → 400', async () => {
-      const res = await request(app).post('/admin/config').send({
-        ...validGooglePayload,
-        provider: 'twitter',
-      });
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({ ...validGooglePayload, provider: 'twitter' });
       expect(res.status).toBe(400);
     });
 
     it('clientId 누락 → 400', async () => {
       const { clientId: _, ...withoutClientId } = validGooglePayload;
-      const res = await request(app).post('/admin/config').send(withoutClientId);
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send(withoutClientId);
       expect(res.status).toBe(400);
     });
 
     it('clientSecret 누락 → 400', async () => {
       const { clientSecret: _, ...withoutSecret } = validGooglePayload;
-      const res = await request(app).post('/admin/config').send(withoutSecret);
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send(withoutSecret);
       expect(res.status).toBe(400);
     });
 
     it('잘못된 redirectUri 형식 → 400', async () => {
-      const res = await request(app).post('/admin/config').send({
-        ...validGooglePayload,
-        redirectUri: 'not-a-valid-url',
-      });
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({ ...validGooglePayload, redirectUri: 'not-a-valid-url' });
       expect(res.status).toBe(400);
     });
 
     it('400 응답에 details 필드 포함', async () => {
-      const res = await request(app).post('/admin/config').send({ provider: 'google' });
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({ provider: 'google' });
       expect(res.status).toBe(400);
       expect(res.body).toHaveProperty('details');
     });
 
     it('isActive false로 설정 가능', async () => {
-      const res = await request(app).post('/admin/config').send({
-        ...validGooglePayload,
-        isActive: false,
-      });
+      const res = await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({ ...validGooglePayload, isActive: false });
       expect(res.status).toBe(200);
     });
   });
@@ -197,23 +224,34 @@ describe('관리자 설정 API 통합 테스트', () => {
   // ===========================================================================
   describe('캐시 무효화 (POST 후 GET)', () => {
     it('POST 후 GET에서 최신 데이터 반환', async () => {
-      await request(app).post('/admin/config').send({
-        provider: 'google',
-        clientId: 'original-id',
-        clientSecret: 'original-secret',
-        redirectUri: 'http://localhost/cb',
-      });
-      const first = await request(app).get('/admin/config');
-      // clientId 업데이트
-      await request(app).post('/admin/config').send({
-        provider: 'google',
-        clientId: 'updated-id',
-        clientSecret: 'updated-secret',
-        redirectUri: 'http://localhost/cb',
-      });
-      const second = await request(app).get('/admin/config');
-      expect(first.body[0].clientId).toBe('original-id');
-      expect(second.body[0].clientId).toBe('updated-id');
+      await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({
+          provider: 'google',
+          clientId: 'original-id-001',
+          clientSecret: 'original-secret-001',
+          redirectUri: 'http://localhost/cb',
+        });
+      const first = await request(app)
+        .get('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY);
+
+      await request(app)
+        .post('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY)
+        .send({
+          provider: 'google',
+          clientId: 'updated-id-0011',
+          clientSecret: 'updated-secret-001',
+          redirectUri: 'http://localhost/cb',
+        });
+      const second = await request(app)
+        .get('/admin/config')
+        .set('x-admin-api-key', TEST_ADMIN_KEY);
+
+      expect(first.body[0].clientId).toBe('original-id-001');
+      expect(second.body[0].clientId).toBe('updated-id-0011');
     });
   });
 });

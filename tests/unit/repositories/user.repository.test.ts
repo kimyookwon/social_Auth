@@ -36,6 +36,27 @@ describe('UserRepository', () => {
     repository = new UserRepository(testDb);
   });
 
+  describe('findById', () => {
+    it('존재하는 ID로 조회 시 사용자 반환', async () => {
+      const created = await repository.findOrCreate({
+        provider: 'google',
+        providerId: 'gid-001',
+        email: 'a@b.com',
+        name: '홍길동',
+      });
+
+      const found = await repository.findById(created.id);
+      expect(found).not.toBeNull();
+      expect(found?.id).toBe(created.id);
+      expect(found?.provider).toBe('google');
+    });
+
+    it('존재하지 않는 ID로 조회 시 null 반환', async () => {
+      const result = await repository.findById(99999);
+      expect(result).toBeNull();
+    });
+  });
+
   describe('findOrCreate', () => {
     it('신규 사용자 생성', async () => {
       const user = await repository.findOrCreate({

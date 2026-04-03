@@ -70,8 +70,9 @@ export class OAuthController {
       }
 
       if (pendingProvider === 'google') {
-        // Google 서비스가 내부적으로 세션(userId, provider) 설정
-        await this.oauthService.handleGoogleCallback(code, state, req);
+        const user = await this.oauthService.handleGoogleCallback(code, state, req);
+        req.session.userId = user.id;
+        req.session.provider = 'google';
       } else if (pendingProvider === 'kakao') {
         const user = await this.kakaoOAuthService.handleKakaoCallback(code, state, req);
         req.session.userId = user.id;

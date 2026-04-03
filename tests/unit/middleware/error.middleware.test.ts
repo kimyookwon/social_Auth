@@ -166,6 +166,41 @@ describe('errorMiddleware', () => {
 });
 
 // ===========================================================================
+// 프로덕션 환경에서 메시지 마스킹
+// ===========================================================================
+describe('프로덕션 환경 메시지 마스킹', () => {
+  let prodRes: Response;
+
+  beforeEach(() => {
+    prodRes = makeRes();
+    jest.clearAllMocks();
+    process.env['NODE_ENV'] = 'production';
+  });
+
+  afterEach(() => {
+    process.env['NODE_ENV'] = 'test';
+  });
+
+  it('AppError — production에서 메시지 마스킹', () => {
+    const err = new AppError('민감한 내부 정보', 503, 'ServiceError');
+    errorMiddleware(err, req, prodRes, next);
+    expect(prodRes.status).toHaveBeenCalledWith(503);
+    expect(prodRes.json).toHaveBeenCalledWith(
+      expect.objectContaining({ message: '서버 오류가 발생했습니다' })
+    );
+  });
+
+  it('일반 Error — production에서 메시지 마스킹', () => {
+    const err = new Error('민감한 스택 정보');
+    errorMiddleware(err, req, prodRes, next);
+    expect(prodRes.status).toHaveBeenCalledWith(500);
+    expect(prodRes.json).toHaveBeenCalledWith(
+      expect.objectContaining({ message: '서버 오류가 발생했습니다' })
+    );
+  });
+});
+
+// ===========================================================================
 // AppError / ValidationError / OAuthError / DatabaseError 클래스 자체 테스트
 // ===========================================================================
 describe('커스텀 에러 클래스', () => {

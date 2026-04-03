@@ -18,6 +18,9 @@ const envSchema = z.object({
   /** SQLite DB 파일 경로 */
   DATABASE_URL: z.string().default('./local.db'),
 
+  /** 관리자 API 키 (최소 16자, /admin/* 엔드포인트 접근 시 x-admin-api-key 헤더에 전달) */
+  ADMIN_API_KEY: z.string().min(16, '관리자 API 키는 16자 이상이어야 합니다'),
+
   // ─── 선택 변수 (OAuth 설정은 관리자 UI에서도 등록 가능) ────────────────────
   /** Google OAuth 클라이언트 ID (선택 — DB 관리자 설정 우선) */
   GOOGLE_CLIENT_ID: z.string().optional(),
